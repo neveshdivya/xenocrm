@@ -1,217 +1,429 @@
-# 🌊 ShopperFlow AI - Shopper Engagement Platform
+# 🚀 ShopperFlow AI
 
-> **"HubSpot + Segment + CleverTap + ChatGPT" for Consumer Brands.**
+> **AI-Native Shopper Engagement Platform**
+>
+> *HubSpot + Segment + CleverTap + ChatGPT for Modern Consumer Brands*
 
-ShopperFlow AI is an AI-first Shopper Engagement Platform and CRM built for modern consumer brands. It enables marketers to automatically understand customers, build rules-based audience segments, draft personalized copy across WhatsApp/SMS/Email/RCS, deploy campaigns, and measure conversion funnels with AI-driven co-piloting at every single step.
+ShopperFlow AI is an AI-first CRM and customer engagement platform that helps brands intelligently identify the right shoppers, generate personalized messaging, launch campaigns across multiple channels, and measure performance in real time.
 
----
-
-## 🚀 Product Vision & Branding
-
-For modern consumer brands, traditional CRMs are glorified databases. Marketing tools are disconnected. Marketers spend hours manually mapping segments, copying templates, and auditing callbacks.
-
-**ShopperFlow AI changes this.** It makes AI a first-class citizen. Marketers type a business objective like *"Bring back high-spenders who haven't ordered in 90 days"*, and the AI Campaign Copilot translates intent into rule-based segments, explains its strategic reasoning, drafts copywriting variations for all key consumer channels, and launches the campaign in a single click.
+Instead of manually creating audience segments and campaign content, marketers simply describe a business goal, and ShopperFlow AI handles the rest.
 
 ---
 
-## 📐 Architecture Diagram
+## ✨ Key Features
 
+### 🧠 AI Campaign Copilot
+
+Convert business objectives into fully deployable campaigns.
+
+Example Prompt:
+
+```text
+Bring back high-spenders who haven't ordered in 90 days
 ```
+
+The AI automatically:
+
+* Interprets customer intent
+* Builds audience segments
+* Explains campaign strategy
+* Recommends the best communication channel
+* Generates personalized copy
+* Launches campaigns with one click
+
+---
+
+### 🎯 Intelligent Audience Segmentation
+
+Create segments using:
+
+* Purchase history
+* Lifetime value
+* Product preferences
+* Customer demographics
+* Order frequency
+* Recency of purchases
+
+Segments are stored as reusable rule-based JSON definitions.
+
+---
+
+### 📢 Multi-Channel Campaign Delivery
+
+Support for:
+
+* WhatsApp
+* SMS
+* Email
+* RCS Messaging
+
+A dedicated Channel Service simulates message delivery and callback events.
+
+---
+
+### 📊 Real-Time Analytics Dashboard
+
+Track campaign performance through:
+
+* Sent
+* Delivered
+* Opened
+* Clicked
+* Converted
+
+Visualize customer funnels and engagement metrics in real time.
+
+---
+
+## 🏗️ System Architecture
+
+```text
                +----------------------------------------+
-               |         Sleek Glassmorphic UI          |
-               | (Next.js 15, Tailwind, Framer Motion)  |
+               |         Next.js Frontend UI            |
+               |   TailwindCSS + Framer Motion          |
                +-------------------+--------------------+
-                                   | HTTP REST
+                                   |
                                    v
                +-------------------+--------------------+
-               |         CRM Service Backend            |
-               |       (Next.js API routes)             |
+               |        CRM Backend API Layer           |
+               |         (Next.js API Routes)           |
                +----------+-----------------+-----------+
                           |                 |
-     Postgres Connection  |                 | Enqueue Job
                           v                 v
                +----------+----+     +------+-----------+
-               |  Prisma ORM   |     |    BullMQ /      |
-               |  (PostgreSQL) |     |  Redis Queue     |
+               | PostgreSQL     |     | BullMQ / Redis |
+               | Prisma ORM     |     | Job Queue      |
                +----------+----+     +------+-----------+
                           |                 |
-                          |                 | Triggers Dispatch
                           |                 v
                           |          +------+-----------+
                           |          | Background Worker|
                           |          +------+-----------+
                           |                 |
-                          |                 | POST Campaign
                           |                 v
-     Callback Webhook     |          +------+-----------+
-     Update Campaign      +<---------+  Channel Service |
-     & Event Log Metrics             |    (Port 3001)   |
+                          |          +------+-----------+
+                          +--------->| Channel Service  |
+                                     | Delivery Engine  |
                                      +------------------+
 ```
 
 ---
 
-## 📂 Folder Structure
+## 🛠️ Tech Stack
 
-```
-d:/xeno
-├── channel-service/            # Separate Channel Delivery Simulator
-│   ├── Dockerfile              # Build configuration for channel service
-│   └── server.js               # Node native HTTP simulated delivery pipeline
+### Frontend
+
+* Next.js 15
+* React
+* Tailwind CSS
+* Framer Motion
+
+### Backend
+
+* Next.js API Routes
+* Node.js
+
+### Database
+
+* PostgreSQL
+* Prisma ORM
+
+### Queue & Processing
+
+* BullMQ
+* Redis
+
+### Authentication
+
+* JWT Authentication
+
+### AI Layer
+
+* OpenAI / LLM Integration
+* Intent Parsing
+* Campaign Generation
+* Copywriting Assistant
+
+---
+
+## 📂 Project Structure
+
+```text
+shopperflow-ai/
+│
+├── channel-service/
+│   ├── Dockerfile
+│   └── server.js
+│
 ├── prisma/
-│   ├── schema.prisma           # Prisma database schema definition
-│   └── migrations/             # Database migration folders
+│   ├── schema.prisma
+│   └── migrations/
+│
 ├── src/
-│   ├── app/                    # Next.js App Router (Pages, Layouts & API routes)
-│   │   ├── api/                # Protected backend API endpoints
-│   │   ├── globals.css         # Theme styles & Glassmorphic variables
-│   │   ├── layout.js           # Font optimization & root structure
-│   │   └── page.js             # Main workspace workspace router
-│   ├── components/             # Reusable UI dashboard panels
-│   │   ├── Auth.jsx            # Sign-in/Sign-up glassmorphic screens
-│   │   ├── Dashboard.jsx       # Executive analytics, funnels, and charts
-│   │   ├── Customers.jsx       # Shopper directory and detail pane
-│   │   ├── Segments.jsx        # Nested logical rule-builder
-│   │   └── Campaigns.jsx       # AI Copilot workspace & campaigns log
-│   └── lib/                    # Shared core infrastructure
-│       ├── auth.js             # JWT authentication helpers
+│   ├── app/
+│   │   ├── api/
+│   │   ├── globals.css
+│   │   ├── layout.js
+│   │   └── page.js
+│   │
+│   ├── components/
+│   │   ├── Auth.jsx
+│   │   ├── Dashboard.jsx
+│   │   ├── Customers.jsx
+│   │   ├── Segments.jsx
+│   │   └── Campaigns.jsx
+│   │
+│   └── lib/
+│       ├── auth.js
 │       ├── db/
-│       │   ├── database.js     # Unified database client (Auto-switching Postgres/JSON)
-│       │   ├── memoryDb.js     # Local JSON/In-memory database core
-│       │   └── seed.js         # Realistic customer/order generator
-│       ├── repositories/       # Dual-mode repository layers (User, Segment, etc.)
-│       ├── services/           # Business logic layer (Segment rules engine, AI, etc.)
-│       └── queue/              # Background job wrapper (BullMQ / InMemory)
-├── Dockerfile                  # Main Next.js image builder
-├── docker-compose.yml          # Multicontainer stack (Postgres, Redis, Apps)
-├── prisma.config.ts            # Prisma v7 configuration file
-└── package.json                # Project dependencies
+│       ├── repositories/
+│       ├── services/
+│       └── queue/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── prisma.config.ts
+└── package.json
 ```
 
 ---
 
-## 🗄️ Database Schema
+## 🗄️ Database Design
 
-The database consists of 6 core relational models designed for PostgreSQL:
+### User
 
-1. **User**: Marketer logins (Name, Email, Hashed Password, Role).
-2. **Customer**: Demographic profiles (Age, Gender, City), lifetime value, purchase frequency, preferences (preferred product categories), and acquisition sources.
-3. **Order**: Transaction details (Revenue, date, purchased category, item name).
-4. **Segment**: Saved audience rules stored as a nested JSON structure.
-5. **Campaign**: Metadata (Name, channel, template) and real-time delivery event counters (Sent, Delivered, Opened, Clicked, Converted).
-6. **CampaignEventLog**: Real-time callback history logs linking campaign dispatches to status timestamps.
+Stores marketer accounts.
+
+| Field    | Description     |
+| -------- | --------------- |
+| Name     | User name       |
+| Email    | Login email     |
+| Password | Hashed password |
+| Role     | Access level    |
+
+### Customer
+
+Stores shopper profiles and behavioral data.
+
+* Demographics
+* Purchase history
+* Customer preferences
+* Acquisition channels
+* Lifetime value
+
+### Order
+
+Stores transaction records:
+
+* Revenue
+* Purchase date
+* Product category
+* Product details
+
+### Segment
+
+Stores audience rules as nested JSON structures.
+
+### Campaign
+
+Stores campaign metadata and performance metrics.
+
+### CampaignEventLog
+
+Tracks delivery callbacks and engagement events.
 
 ---
 
-## 🧠 AI Campaign Copilot Workflow
+## 🤖 AI Campaign Copilot Workflow
 
+```text
+Business Goal
+      │
+      ▼
+Intent Understanding
+      │
+      ▼
+Audience Rule Generation
+      │
+      ▼
+Strategic Reasoning
+      │
+      ▼
+Channel Recommendation
+      │
+      ▼
+Copy Generation
+      │
+      ▼
+Campaign Deployment
 ```
-Marketer Prompt (e.g. "VIP offer to Beauty shoppers")
-                      │
-                      v
-      [AIService.generateCampaignFromCopilot]
-                      │
-                      v
-     1. INTENT INTERPRETATION & NLP PARSING
-        - Resolves "VIP" -> Lifetime Value > ₹10,000
-        - Resolves "Beauty" -> Preference contains "Beauty"
-                      │
-                      v
-     2. STRATEGIC REASONING GENERATION
-        - AI explains the demographic logic and why the AOV will lift
-                      │
-                      v
-     3. RULE BUILDER COMPILATION
-        - Auto-compiles rules JSON: { combinator: "AND", rules: [...] }
-                      │
-                      v
-     4. CHANNEL RECOMMENDATION
-        - Recommends RCS, WhatsApp, or Email based on target retention
-                      │
-                      v
-     5. MESSAGE COPYWRITING
-        - Drafts copy personalized with placeholders ({name}) for SMS, WhatsApp, Email, RCS
-                      │
-                      v
-     6. MARKETER ONE-CLICK DEPLOY
-        - Saves segment -> Saves campaign -> Dispatches queue
+
+### Example
+
+Input:
+
+```text
+VIP offer for beauty shoppers
+```
+
+AI Output:
+
+**Audience Rules**
+
+```json
+{
+  "combinator": "AND",
+  "rules": [
+    {
+      "field": "lifetimeValue",
+      "operator": ">",
+      "value": 10000
+    },
+    {
+      "field": "preferences",
+      "operator": "contains",
+      "value": "Beauty"
+    }
+  ]
+}
+```
+
+**Recommended Channel**
+
+```text
+WhatsApp
+```
+
+**Generated Message**
+
+```text
+Hi {name},
+
+As one of our valued beauty customers, enjoy exclusive VIP savings on your next purchase.
+
+Shop now and unlock your reward.
 ```
 
 ---
 
-## 📈 Scale Discussion & Strategy
+## 📈 Scalability Strategy
 
-### Current Architecture Assumptions (1k - 100k Users)
-- Relational PostgreSQL for customer data and segmentation rules.
-- Queue tasks handled in-memory or by single-instance BullMQ + Redis.
-- Client-side filtering of customer arrays for rule execution (~50ms for 10k items).
+### Current Scale (1K – 100K Customers)
 
-### Evolving for 1M Users (Scale Out)
-- **Database**: Add read-replicas for PostgreSQL. Implement indexes on common filter fields: `lifetimeValue`, `lastPurchaseDate`, `preferences`.
-- **Segmentation**: Client-side filtering is no longer viable. Translate rules JSON into dynamic PostgreSQL queries (using JSONB querying or raw query builder) to execute queries directly in-database.
-- **Queue**: Scale BullMQ to multiple worker threads or Kubernetes pods. Switch Redis to a clustered configuration.
+* PostgreSQL
+* Single Redis instance
+* BullMQ queues
+* Fast rule execution
 
-### Evolving for 10M+ Users (Enterprise Scale)
-- **Data Warehousing / Lakehouse**: Move customer transactions and order logs out of the transactional DB into a Columnar Database (e.g., ClickHouse, Snowflake) or a query engine (e.g., StarRocks). Customer segmentation queries will run against ClickHouse, which resolves 100M rows in milliseconds.
-- **Message Dispatching**: Integrate rate-limiting queues to coordinate with SMS/WhatsApp carrier channels without overloading APIs.
-- **Streaming Pipeline**: Use Apache Kafka to stream delivery callback webhooks and ingest them into a fast stream processor, updating campaign metrics in real-time without locking the main PostgreSQL DB.
+### Mid Scale (1M Customers)
+
+* Read replicas
+* Query optimization
+* Indexed customer attributes
+* Database-level segment execution
+
+### Enterprise Scale (10M+ Customers)
+
+* ClickHouse / Snowflake
+* Apache Kafka
+* Distributed worker clusters
+* Event streaming architecture
+* Rate-limited messaging infrastructure
 
 ---
 
-## 🛠️ Installation & Execution
+## 🚀 Local Development
 
-### Option A: Zero-Dependency Local Dev (Default Fallback)
-If you do not have Docker, PostgreSQL, or Redis installed, our **Dual-Mode Adapter Layer** automatically falls back to a local JSON Database (`db.json`) and an In-Memory Queue. **It works out of the box with zero configuration!**
+### Option 1 — Zero Configuration Mode
 
-1. Install project packages:
-   ```bash
-   npm install
-   ```
-2. Build the Next.js assets:
-   ```bash
-   npm run build
-   ```
-3. Populate database seeds (1,050 customers & 5,200 orders):
-   ```bash
-   node src/lib/db/seed.js
-   ```
-4. Start both processes:
-   - **Main CRM Platform** (Term 1, Port 3000):
-     ```bash
-     npm run dev
-     ```
-   - **Channel Service Simulator** (Term 2, Port 3001):
-     ```bash
-     node channel-service/server.js
-     ```
-5. Open your browser and navigate to `http://localhost:3000`.
+The application automatically falls back to:
 
-### Option B: Production Containerized Run (Docker Compose)
-To run the full stack including PostgreSQL, Redis, Standalone Next.js CRM, and the Channel Service:
+* Local JSON Database
+* In-Memory Queue
 
-1. Start all containers:
-   ```bash
-   docker-compose up --build -d
-   ```
-2. Run database migrations:
-   ```bash
-   docker-compose exec crm npx prisma migrate deploy
-   ```
-3. Populate PostgreSQL data seeds:
-   ```bash
-   docker-compose exec crm node src/lib/db/seed.js
-   ```
-4. Access the CRM platform at `http://localhost:3000`.
+Perfect for quick demos and evaluation.
+
+```bash
+npm install
+
+npm run build
+
+node src/lib/db/seed.js
+
+npm run dev
+```
+
+Run Channel Service separately:
+
+```bash
+node channel-service/server.js
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 🐳 Docker Deployment
+
+### Start Services
+
+```bash
+docker-compose up --build -d
+```
+
+### Run Migrations
+
+```bash
+docker-compose exec crm npx prisma migrate deploy
+```
+
+### Seed Database
+
+```bash
+docker-compose exec crm node src/lib/db/seed.js
+```
+
+Access:
+
+```text
+http://localhost:3000
+```
 
 ---
 
 ## 🔑 Demo Credentials
 
-To experience the platform immediately:
-- **Demo Username**: `demo@shopperflow.ai`
-- **Demo Password**: `password123`
-*(Available pre-filled on the sign-in screen via the "Use Demo Account Credentials" button).*
-#   x e n o c r m  
- #   x e n o c r m  
- #   x e n o c r m  
- 
+```text
+Email:    demo@shopperflow.ai
+Password: password123
+```
+
+A demo login button is available on the authentication screen for instant access.
+
+---
+
+## 🎯 Why ShopperFlow AI?
+
+✅ AI-Native CRM Experience
+
+✅ Natural Language Audience Creation
+
+✅ Multi-Channel Campaign Delivery
+
+✅ Automated Copy Generation
+
+✅ Real-Time Campaign Analytics
+
+✅ Enterprise Scalability Path
+
+✅ Zero-Dependency Local Development
+
+---
+
+## 📄 License
+
+This project was built as part of an AI-driven full-stack engineering assessment and demonstrates modern CRM architecture, customer segmentation, campaign orchestration, and AI-powered marketing automation.

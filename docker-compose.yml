@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: shopperflow-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: shopperflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Redis Cache & Job Queue Backing
+  redis:
+    image: redis:7-alpine
+    container_name: shopperflow-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # 3. Separate Channel Service Simulator
+  channel-service:
+    build:
+      context: ./channel-service
+      dockerfile: Dockerfile
+    container_name: shopperflow-channel-service
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+
+  # 4. Next.js Main CRM Platform
+  crm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopperflow-crm
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+      - channel-service
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/shopperflow?schema=public
+      - REDIS_URL=redis://redis:6379
+      - CHANNEL_SERVICE_URL=http://channel-service:3001
+      - NEXT_APP_URL=http://localhost:3000
+      - JWT_SECRET=shopperflow-ai-super-secret-key-123456
+      - NODE_ENV=production
+
+volumes:
+  postgres_data:

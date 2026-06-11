@@ -1,0 +1,88 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("marketer")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id                String    @id @default(uuid())
+  name              String
+  email             String    @unique
+  phone             String?
+  gender            String?
+  age               Int?
+  city              String?
+  preferences       String[]  // Preferred categories
+  lifetimeValue     Float     @default(0.0)
+  orderCount        Int       @default(0)
+  lastPurchaseDate  DateTime?
+  acquisitionSource String?   // Instagram, Google, Facebook, Referral, Direct
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  orders            Order[]
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  revenue     Float
+  orderDate   DateTime @default(now())
+  category    String   // Beauty, Skincare, Apparel, Electronics, etc.
+  productName String?
+  createdAt   DateTime @default(now())
+}
+
+model Segment {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  description String?
+  rules       Json       // Nested rule builders (AND / OR)
+  queryText   String?    // NL prompt if AI generated
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  campaigns   Campaign[]
+}
+
+model Campaign {
+  id              String             @id @default(uuid())
+  name            String
+  description     String?
+  channel         String             // SMS, WhatsApp, Email, RCS
+  messageTemplate String
+  segmentId       String?
+  segment         Segment?           @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  status          String             @default("DRAFT") // DRAFT, PROCESSING, COMPLETED, FAILED
+  sentCount       Int                @default(0)
+  deliveredCount  Int                @default(0)
+  failedCount     Int                @default(0)
+  openedCount     Int                @default(0)
+  readCount       Int                @default(0)
+  clickedCount    Int                @default(0)
+  convertedCount  Int                @default(0)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  eventLogs       CampaignEventLog[]
+}
+
+model CampaignEventLog {
+  id         String   @id @default(uuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  customerId String
+  status     String   // SENT, DELIVERED, FAILED, OPENED, READ, CLICKED, CONVERTED
+  metadata   String?
+  timestamp  DateTime @default(now())
+}
